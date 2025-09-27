@@ -1,0 +1,283 @@
+<!-- Feistel "Token Journey" — explicit replacement in Phase 3 -->
+<div style="max-width:860px;margin:24px auto;font-family:ui-sans-serif,system-ui; color:#0f172a">
+  <div style="border:1px solid #e5e7eb;border-radius:16px;padding:16px;background:#fafafa">
+    <!-- Header / Status -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:800;">Feistel round</span>
+        <span id="roundBadge" style="padding:3px 8px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-weight:700;">1</span>
+        <span id="phaseBadge" style="padding:3px 8px;border-radius:999px;background:#dcfce7;color:#065f46;font-weight:700;">Phase 1: PRF(Rᵢ)</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;font-size:12px;color:#475569">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:10px;height:10px;background:#22c55e;border:2px solid #166534;border-radius:50%;display:inline-block"></span> Right (R)
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:10px;height:10px;background:#60a5fa;border:2px solid #1e3a8a;border-radius:50%;display:inline-block"></span> Left (L)
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:10px;height:10px;background:#fbbf24;border:2px solid #92400e;border-radius:50%;display:inline-block"></span> New right (R′)
+        </span>
+      </div>
+    </div>
+
+    <!-- Input block visual -->
+    <div style="text-align:center;margin-bottom:14px;">
+      <div id="msgBlock" style="display:inline-flex;align-items:center;border:2px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+        <div style="padding:6px 12px;background:#e0f2fe;font-weight:700;color:#0c4a6e" id="Lmsg">L₀</div>
+        <div style="padding:6px 12px;background:#dcfce7;font-weight:700;color:#14532d" id="Rmsg">R₀</div>
+      </div>
+      <div style="font-size:13px;color:#475569;margin-top:4px;">Input block split into halves</div>
+    </div>
+
+    <!-- L/R blocks with sublabels -->
+    <div style="display:flex;justify-content:center;gap:16px;align-items:flex-start;margin-bottom:10px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div id="Lbox" style="width:150px;height:70px;border-radius:12px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0c4a6e;box-shadow:inset 0 0 0 2px rgba(12,74,110,.15)">L</div>
+        <div id="Lsublabel" style="font-size:12px;color:#475569;">Lᵢ</div>
+      </div>
+      <div style="font-weight:800;color:#94a3b8;line-height:70px;">|</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div id="Rbox" style="width:150px;height:70px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-weight:800;color:#14532d;box-shadow:inset 0 0 0 2px rgba(20,83,45,.15)">R</div>
+        <div id="Rsublabel" style="font-size:12px;color:#475569;">Rᵢ</div>
+      </div>
+    </div>
+
+    <!-- Rule panel -->
+    <div id="rulePanel" style="text-align:center;margin:8px auto 14px auto;padding:8px 10px;border:1px dashed #cbd5e1;border-radius:10px;max-width:640px;background:white;">
+      <span style="opacity:.8">Current step:</span>
+      <span id="ruleText" style="font-weight:700;color:#334155">Compute PRF on the right half: PRF(Rᵢ)</span>
+    </div>
+
+    <!-- Scene -->
+    <svg id="scene" viewBox="0 0 860 320" style="width:100%;height:auto;display:block;overflow:visible">
+      <!-- PRF box -->
+      <rect id="PRFbox" x="390" y="70" width="95" height="48" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+      <text x="438" y="99" text-anchor="middle" font-size="14" font-weight="800" fill="#3730a3">PRF</text>
+
+      <!-- XOR node -->
+      <circle id="XORnode" cx="438" cy="210" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"></circle>
+      <text x="438" y="215" text-anchor="middle" font-size="16" font-weight="800" fill="#78350f">⊕</text>
+
+      <!-- Static guide arrows -->
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 z" fill="#334155"></path>
+        </marker>
+      </defs>
+      <path id="guide1" d="M 660 100 H 485" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+      <path id="guide2" d="M 438 118 V 192" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+      <path id="guide3" d="M 200 230 H 420" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- Glow frames -->
+      <rect id="PRFglow" x="386" y="66" width="103" height="56" rx="10" fill="none" stroke="#a78bfa" stroke-width="4" opacity="0"/>
+      <circle id="XORglow" cx="438" cy="210" r="24" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0"/>
+
+      <!-- Tokens -->
+      <circle id="tokenR" cx="660" cy="100" r="9" fill="#22c55e" stroke="#166534" stroke-width="2" opacity="0.98"></circle>
+      <circle id="tokenL" cx="200" cy="230" r="9" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" opacity="0.98"></circle>
+      <!-- New right token (gold), appears in Phase 3 -->
+      <circle id="tokenRp" cx="438" cy="210" r="0" fill="#fbbf24" stroke="#92400e" stroke-width="2" opacity="0"></circle>
+
+      <!-- Labels -->
+      <text id="labelStep" x="430" y="290" text-anchor="middle" font-size="14" fill="#334155">Phase 1: PRF(Rᵢ)</text>
+    </svg>
+
+    <!-- Controls -->
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;">
+      <button id="btnStart" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:10px;background:white">▶ Start</button>
+      <button id="btnPause" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:10px;background:white">⏸ Pause</button>
+      <button id="btnStep"  style="padding:6px 12px;border:1px solid #d1d5db;border-radius:10px;background:white">⏭ Step</button>
+      <button id="btnReset" style="padding:6px 12px;border:1px solid #d1d5db;border-radius:10px;background:white">⟲ Reset</button>
+
+      <div style="display:flex;align-items:center;gap:8px;color:#64748b;font-size:13px;">
+        <label>Auto-advance:</label>
+        <select id="speed" style="padding:4px 8px;border:1px solid #d1d5db;border-radius:8px;background:white">
+          <option value="0">Off</option>
+          <option value="1200">Slow</option>
+          <option value="800" selected>Medium</option>
+          <option value="500">Fast</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // UI refs
+  const tokenR = document.getElementById('tokenR'); // Right token (Rᵢ, green)
+  const tokenL = document.getElementById('tokenL'); // Left token (Lᵢ, blue)
+  const tokenRp= document.getElementById('tokenRp'); // New right token (Rᵢ₊₁, gold)
+  const Lbox    = document.getElementById('Lbox');
+  const Rbox    = document.getElementById('Rbox');
+  const Lsub    = document.getElementById('Lsublabel');
+  const Rsub    = document.getElementById('Rsublabel');
+  const Lmsg    = document.getElementById('Lmsg');
+  const Rmsg    = document.getElementById('Rmsg');
+
+  const guide1  = document.getElementById('guide1');
+  const guide2  = document.getElementById('guide2');
+  const guide3  = document.getElementById('guide3');
+
+  const PRFglow = document.getElementById('PRFglow');
+  const XORglow = document.getElementById('XORglow');
+
+  const phaseBadge = document.getElementById('phaseBadge');
+  const roundBadge = document.getElementById('roundBadge');
+  const labelStep  = document.getElementById('labelStep');
+  const ruleText   = document.getElementById('ruleText');
+
+  const btnStart = document.getElementById('btnStart');
+  const btnPause = document.getElementById('btnPause');
+  const btnStep  = document.getElementById('btnStep');
+  const btnReset = document.getElementById('btnReset');
+  const speedSel = document.getElementById('speed');
+
+  // Positions (anchors)
+  const P = {
+    R:   {x:660, y:100},
+    PRF: {x:485, y:100},
+    XOR: {x:438, y:210},
+    L:   {x:200, y:230}
+  };
+
+  let phase = 0;   // 0: PRF, 1: XOR, 2: SWAP
+  let round = 1;
+  let rafR = null, rafL = null, rafRp = null;
+  let playing = false;
+
+  function highlight(which){
+    guide1.setAttribute('stroke','#94a3b8');
+    guide2.setAttribute('stroke','#94a3b8');
+    guide3.setAttribute('stroke','#94a3b8');
+    PRFglow.setAttribute('opacity','0');
+    XORglow.setAttribute('opacity','0');
+    if(which==='PRF'){ guide1.setAttribute('stroke','#0f172a'); PRFglow.setAttribute('opacity','1'); }
+    if(which==='XOR'){ guide2.setAttribute('stroke','#0f172a'); guide3.setAttribute('stroke','#0f172a'); XORglow.setAttribute('opacity','1'); }
+  }
+
+  function setBadges(){
+    if(phase===0){
+      phaseBadge.textContent = 'Phase 1: PRF(Rᵢ)';
+      labelStep.textContent  = 'Phase 1: PRF(Rᵢ)';
+      ruleText.textContent   = 'Compute PRF on the right half: PRF(Rᵢ)';
+      Lsub.textContent = 'Lᵢ'; Rsub.textContent = 'Rᵢ';
+      highlight('PRF');
+      setToken(tokenR, P.R.x, P.R.y, 0.98, 9);
+      setToken(tokenL, P.L.x, P.L.y, 0.98, 9);
+      hideToken(tokenRp);
+    } else if(phase===1){
+      phaseBadge.textContent = 'Phase 2: XOR(Lᵢ, PRF(Rᵢ))';
+      labelStep.textContent  = 'Phase 2: Rᵢ₊₁ = Lᵢ ⊕ PRF(Rᵢ)';
+      ruleText.textContent   = 'Mix at ⊕: Rᵢ₊₁ = Lᵢ ⊕ PRF(Rᵢ)';
+      Lsub.textContent = 'Lᵢ'; Rsub.textContent = 'Rᵢ₊₁';
+      highlight('XOR');
+    } else {
+      phaseBadge.textContent = 'Phase 3: Replace & Swap';
+      labelStep.textContent  = 'Lᵢ₊₁ = Rᵢ; Rᵢ₊₁ becomes the new right';
+      ruleText.textContent   = 'Move green to left (Lᵢ₊₁). Emit gold to right (Rᵢ₊₁). Blue fades.';
+      Lsub.textContent = 'Lᵢ₊₁'; Rsub.textContent = 'Rᵢ₊₁';
+      Lmsg.textContent = 'Lᵢ₊₁'; Rmsg.textContent = 'Rᵢ₊₁';
+      highlight('SWAP');
+    }
+    roundBadge.textContent = String(round);
+  }
+
+  function setToken(el, x, y, opacity=0.98, r=9){
+    el.setAttribute('cx', String(x));
+    el.setAttribute('cy', String(y));
+    el.setAttribute('r', String(r));
+    el.style.opacity = opacity;
+    el.style.display = 'block';
+  }
+  function hideToken(el){ el.style.opacity = 0; el.setAttribute('r','0'); }
+
+  function animateLine(el, from, to, duration, done){
+    const start = performance.now();
+    function tick(now){
+      const t = Math.min(1, (now - start)/duration);
+      const x = from.x + (to.x - from.x) * t;
+      const y = from.y + (to.y - from.y) * t;
+      setToken(el, x, y);
+      if(t < 1) {
+        if(el===tokenR) { rafR = requestAnimationFrame(tick); }
+        else if(el===tokenL) { rafL = requestAnimationFrame(tick); }
+        else { rafRp = requestAnimationFrame(tick); }
+      } else { done && done(); }
+    }
+    if(el===tokenR) { rafR = requestAnimationFrame(tick); }
+    else if(el===tokenL) { rafL = requestAnimationFrame(tick); }
+    else { rafRp = requestAnimationFrame(tick); }
+  }
+
+  function nextDelay(){ return parseInt(speedSel.value,10); }
+
+  function stepOnce(auto=false){
+    const dur = 520;
+    if(phase===0){
+      // Right: R -> PRF
+      animateLine(tokenR, P.R, P.PRF, dur, ()=>{
+        phase = 1; setBadges();
+        if(auto && nextDelay()) setTimeout(()=>stepOnce(true), nextDelay());
+      });
+    } else if(phase===1){
+      // Converge: PRF -> XOR (green), L -> XOR (blue)
+      let d1=false, d2=false;
+      const done = ()=>{ if(d1 && d2){ phase=2; setBadges(); if(auto && nextDelay()) setTimeout(()=>stepOnce(true), nextDelay()); }};
+      animateLine(tokenR, P.PRF, P.XOR, dur, ()=>{ d1=true; done(); });
+      animateLine(tokenL, P.L,   P.XOR, dur, ()=>{ d2=true; done(); });
+    } else {
+      // Phase 3: explicit replacement
+      // 1) Move green (old R) to LEFT anchor => Lᵢ₊₁
+      // 2) Spawn gold at XOR and move to RIGHT anchor => Rᵢ₊₁
+      // 3) Fade out blue (old L) at XOR
+      tokenL.style.transition = 'opacity 240ms ease';
+      tokenL.style.opacity = 0.0;            // fade old L (consumed)
+      setToken(tokenRp, P.XOR.x, P.XOR.y, 0.98, 0); // appear small at XOR
+      // small pop for gold
+      tokenRp.style.transition = 'r 160ms ease';
+      setTimeout(()=>{ tokenRp.setAttribute('r','9'); }, 10);
+
+      let d1=false, d2=false;
+      const after = ()=>{
+        if(d1 && d2){
+          // finish round
+          phase = 0; round += 1;
+          setBadges();
+          if(auto && nextDelay()) setTimeout(()=>stepOnce(true), nextDelay());
+        }
+      };
+      animateLine(tokenR,  {x:P.XOR.x,y:P.XOR.y}, {x:P.L.x,y:P.L.y}, dur, ()=>{ d1=true; after(); });
+      animateLine(tokenRp, {x:P.XOR.x,y:P.XOR.y}, {x:P.R.x,y:P.R.y}, dur, ()=>{ d2=true; after(); });
+    }
+  }
+
+  function start(){
+    if(playing) return;
+    playing = true;
+    if(nextDelay() === 0){ playing = false; return; }
+    stepOnce(true);
+  }
+  function pause(){
+    playing = false;
+    [rafR,rafL,rafRp].forEach(id => id && cancelAnimationFrame(id));
+  }
+  function reset(){
+    pause();
+    phase = 0; round = 1;
+    Lmsg.textContent='L₀'; Rmsg.textContent='R₀';
+    tokenL.style.opacity = 0.98; tokenL.setAttribute('r','9'); // restore
+    hideToken(tokenRp);
+    setBadges();
+  }
+
+  document.getElementById('btnStart').onclick = start;
+  document.getElementById('btnPause').onclick = pause;
+  document.getElementById('btnStep').onclick  = ()=>{ pause(); stepOnce(false); };
+  document.getElementById('btnReset').onclick = reset;
+
+  // Init
+  setBadges();
+})();
+</script>
